@@ -506,6 +506,10 @@
     <hr class="sep"/>
 
     <form id="rsvpForm" novalidate>
+      <!-- Formsubmit config -->
+      <input type="hidden" name="_subject" value="New RSVP – Brooks Glen Langford Baby Shower 🤠"/>
+      <input type="hidden" name="_captcha" value="false"/>
+      <input type="hidden" name="_template" value="table"/>
 
       <div class="two-col">
         <div class="form-group">
@@ -610,12 +614,35 @@
     e.target.value = v;
   });
 
-  document.getElementById('rsvpForm').addEventListener('submit', function(e) {
+  document.getElementById('rsvpForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     if (!document.getElementById('attendingVal').value) { alert('Please let us know if you can attend!'); return; }
     if (!this.checkValidity()) { this.reportValidity(); return; }
-    this.style.display = 'none';
-    document.getElementById('successMsg').style.display = 'block';
+
+    const btn = this.querySelector('.btn-submit');
+    btn.textContent = 'Sending… 🤠';
+    btn.disabled = true;
+
+    const data = new FormData(this);
+
+    try {
+      const res = await fetch('https://formsubmit.co/ajax/brooksglangford@gmail.com', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: data
+      });
+      const json = await res.json();
+      if (json.success === 'true' || json.success === true) {
+        this.style.display = 'none';
+        document.getElementById('successMsg').style.display = 'block';
+      } else {
+        throw new Error('Submission failed');
+      }
+    } catch (err) {
+      btn.textContent = '★  Send My RSVP  ★';
+      btn.disabled = false;
+      alert('Oops! Something went wrong. Please try again or email Kaitlyn directly at kaitlyn@email.com');
+    }
   });
 </script>
 </body>
